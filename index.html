@@ -5,6 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Деп IT 3.0</title>
+    <!-- Шрифты: Playfair Display (заголовки) и Manrope (интерфейс), оба с кириллицей -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
     <!-- Основной стиль казино -->
     <link rel="stylesheet" href="css/casino.css" id="current-theme">
     
@@ -18,15 +22,20 @@
     <div id="snow-container"></div>
     <div class="container">
         <header>
-            <h1>Деп IT 3.0</h1>
-            <p class="subtitle">Генератор билетов</p>
+            <div class="brand">
+                <span class="brand-wheel" aria-hidden="true"></span>
+                <div class="brand-text">
+                    <h1>Деп IT <span class="accent">3.0</span></h1>
+                    <p class="subtitle">Генератор билетов</p>
+                </div>
+            </div>
             <div class="theme-selector-container">
-    <label for="theme-select">Тема оформления:</label>
-    <select id="theme-select" class="theme-select">
-        <option value="casino" selected>🎰 Казино</option>
-        <option value="newyear">🎄 Новогодняя</option>
-    </select>
-</div>
+                <label for="theme-select">Тема оформления</label>
+                <select id="theme-select" class="theme-select">
+                    <option value="casino" selected>Казино</option>
+                    <option value="newyear">Новогодняя</option>
+                </select>
+            </div>
         </header>
 
         <div class="main-content">
@@ -36,14 +45,14 @@
 <div class="form-group">
     <label for="modeSelect">Режим генерации:</label>
     <select id="modeSelect" class="mode-select">
-        <option value="theory" selected>🎓 Теория</option>
-        <option value="theory_practice">🎯 Теория + Практика</option>
+        <option value="theory" selected>Теория</option>
+        <option value="theory_practice">Теория + Практика</option>
     </select>
 </div>
 
 <div class="form-group">
     <label for="questions">Список теоретических вопросов (по одному на строку):</label>
-    <textarea id="questions" placeholder="Введите теоретические вопросы здесь..."></textarea>
+    <textarea id="questions"></textarea>
 </div>
 
 <div class="form-group">
@@ -115,23 +124,19 @@
                 <div class="current-ticket-container hidden" id="currentTicketSection">
                     <h2 class="section-title">Текущий билет</h2>
                     <div class="current-ticket" id="currentTicketContainer">
-                        <p style="text-align: center; opacity: 0.7; margin-top: 70px;">
-                            Билет появится здесь во время генерации
-                        </p>
+                        <p class="placeholder">Билет появится здесь во время генерации</p>
                     </div>
                 </div>
 
                 <h2 class="section-title">Результаты генерации</h2>
                 <div class="results" id="resultsContainer">
-                    <p style="text-align: center; opacity: 0.7; margin-top: 70px;">
-                        Результаты появятся здесь после генерации
-                    </p>
+                    <p class="placeholder">Результаты появятся здесь после генерации</p>
                 </div>
             </section>
         </div>
     </div>
 
-    <div class="notification" id="notification">Билеты успешно сгенерированы!</div>
+    <div class="notification" id="notification">Билеты сгенерированы</div>
 
     <!-- Подключаем скрипты -->
     <script src="js/script.js"></script>

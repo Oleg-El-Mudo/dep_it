@@ -1,658 +1,954 @@
- /* Стили остаются такими же как в предыдущей версии */
-        :root {
-    --casino-dark: #0a0a0a;
-    --casino-red: #c62828;
-    --casino-green: #2e7d32;
-    --casino-gold: #ffd700;
-    --casino-light: #f5f5f5;
-    --casino-dark-red: #8b0000;
-    --casino-dark-green: #1b5e20;
-    --casino-blue: #1565c0; /* Добавьте эту строку */
+/* ==========================================================================
+   Деп IT 3.0 — базовая раскладка и тема «Казино» (по умолчанию)
+   --------------------------------------------------------------------------
+   Цвета, радиусы и шрифты собраны в токены :root. Новогодняя тема
+   (css/newyear.css) переопределяет их в body.newyear-theme, поэтому
+   раскладка и поведение общие для обеих тем.
+   ========================================================================== */
+
+:root {
+    /* — Палитра казино: уголь, зелёное сукно, шампанское золото — */
+    --bg: #0d100e;
+    --glow-1: rgba(31, 94, 71, 0.30);      /* сукно */
+    --glow-2: rgba(154, 45, 37, 0.16);     /* каратный */
+    --glow-3: rgba(31, 94, 71, 0.15);
+    --surface: #151a17;
+    --surface-2: #1a201c;
+    --surface-3: #202822;
+    --border: rgba(242, 239, 230, 0.09);
+    --border-strong: rgba(227, 197, 132, 0.38);
+    --text: #f2efe6;
+    --text-muted: #a4a89c;
+    --accent: #e3c584;                     /* шампанское золото */
+    --accent-bright: #f3ddb0;
+    --accent-ink: #1b150e;
+    --danger: #c0453a;
+    --success: #2f8f6b;
+    --info: #5b8fc7;
+    --focus-ring: rgba(227, 197, 132, 0.35);
+    --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+
+    /* — Рулетка: сектора колеса и латунь — */
+    --wheel-red: #b02a21;
+    --wheel-black: #1a1410;
+    --wheel-green: #1f7a4d;
+    --wheel-line: rgba(240, 215, 140, 0.75);
+
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 9px;
+
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-ui: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+
+    /* — Размеры рулеточных колёс (правятся в медиазапросах) — */
+    --wheel-size: 208px;
+    --slot-width: 252px;
+
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23e3c584' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+/* ============================== БАЗА ==================================== */
 
-        body {
-            background:
-                radial-gradient(circle at 20% 80%, var(--casino-red) 0%, transparent 20%),
-                radial-gradient(circle at 80% 20%, var(--casino-green) 0%, transparent 20%),
-                radial-gradient(circle at 40% 40%, var(--casino-dark-red) 0%, transparent 50%),
-                linear-gradient(135deg, var(--casino-dark) 0%, #1a1a1a 100%);
-            color: var(--casino-light);
-            min-height: 100vh;
-            padding: 20px;
-            overflow-x: auto;
-        }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-        .container {
-            max-width: 1800px;
-            margin: 0 auto;
-            min-width: 1600px;
-        }
+::selection { background: var(--accent); color: var(--accent-ink); }
 
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-            padding: 25px;
-            background: rgba(10, 10, 10, 0.8);
-            border-radius: 15px;
-            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.7);
-            border: 2px solid var(--casino-gold);
-            position: relative;
-            overflow: hidden;
-        }
+body {
+    font-family: var(--font-ui);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 28px clamp(16px, 4vw, 48px) 64px;
+    overflow-x: hidden;
+    background:
+        /* тёплый свет сцены сверху, как в казино */
+        radial-gradient(900px 380px at 50% -10%, rgba(201, 106, 55, 0.14), transparent 65%),
+        radial-gradient(1100px 540px at 12% -10%, var(--glow-1), transparent 65%),
+        radial-gradient(950px 560px at 100% 108%, var(--glow-2), transparent 60%),
+        radial-gradient(760px 460px at 90% -6%, var(--glow-3), transparent 60%),
+        /* зелёное сукно стола у нижней кромки */
+        radial-gradient(1400px 720px at 50% 118%, rgba(20, 84, 60, 0.30), transparent 62%),
+        var(--bg);
+    -webkit-font-smoothing: antialiased;
+}
 
-        header::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 5px;
-            background: linear-gradient(90deg, var(--casino-red), var(--casino-gold), var(--casino-green));
-        }
+/* Масти карт на фоне — едва заметная декорация */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.09;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Ctext x='18' y='48' font-size='30' fill='%23e3c584'%3E%E2%99%A0%3C/text%3E%3Ctext x='100' y='72' font-size='26' fill='%23e3c584'%3E%E2%99%A5%3C/text%3E%3Ctext x='42' y='124' font-size='26' fill='%23e3c584'%3E%E2%99%A6%3C/text%3E%3Ctext x='118' y='142' font-size='30' fill='%23e3c584'%3E%E2%99%A3%3C/text%3E%3C/svg%3E");
+}
 
-        h1 {
-            font-size: 2.8rem;
-            margin-bottom: 10px;
-            color: var(--casino-gold);
-            text-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
-            letter-spacing: 2px;
-        }
+/* Медленный сквозной «прожектор» по всей странице */
+body::after {
+    content: "";
+    position: fixed;
+    inset: -20%;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 42%, rgba(243, 221, 176, 0.05) 50%, transparent 58%);
+    transform: translateX(-30%);
+    animation: light-sweep 16s ease-in-out infinite alternate;
+}
 
-        .subtitle {
-            font-size: 1.3rem;
-            opacity: 0.9;
-            color: var(--casino-light);
-        }
+@keyframes light-sweep {
+    to { transform: translateX(30%); }
+}
 
-        .main-content {
-            display: flex;
-            flex-direction: column;
-            gap: 30px;
-        }
+.container {
+    position: relative;
+    z-index: 1;
+    max-width: 1440px;
+    margin: 0 auto;
+}
 
-        .input-section,
-        .output-section {
-            background: rgba(10, 10, 10, 0.8);
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.7);
-            border: 1px solid var(--casino-gold);
-        }
+/* ============================== ШАПКА =================================== */
 
-        .section-title {
-            font-size: 1.6rem;
-            margin-bottom: 20px;
-            color: var(--casino-gold);
-            border-bottom: 2px solid var(--casino-red);
-            padding-bottom: 10px;
-            text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
-        }
+header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px 36px;
+    padding: 22px 28px;
+    margin-bottom: 26px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background:
+        linear-gradient(180deg, rgba(227, 197, 132, 0.07), rgba(255, 255, 255, 0.015) 45%, rgba(255, 255, 255, 0)),
+        var(--surface);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
 
-        .form-group {
-            margin-bottom: 20px;
-        }
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
 
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: var(--casino-light);
-        }
+/* Декоративное колесо рулетки в шапке — медленно крутится в режиме ожидания */
+.brand-wheel {
+    position: relative;
+    flex-shrink: 0;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(var(--wheel-red) 0 10deg, var(--wheel-black) 10deg 20deg);
+    border: 4px solid;
+    border-color: #ecd28f #8a6527 #6d4f1e #c9a24b;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 0 10px rgba(0, 0, 0, 0.5);
+    animation: wheel-idle 18s linear infinite;
+}
 
-        textarea,
-        input {
-            width: 100%;
-            padding: 12px 15px;
-            border-radius: 8px;
-            border: 1px solid var(--casino-red);
-            background: rgba(30, 30, 30, 0.8);
-            color: var(--casino-light);
-            font-size: 1rem;
-            transition: all 0.3s ease;
-        }
+.brand-wheel::before {
+    content: "";
+    position: absolute;
+    inset: 27%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #f6e0a2, #b98f3f 60%, #6d4f1e);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+}
 
-        textarea:focus,
-        input:focus {
-            outline: none;
-            border-color: var(--casino-gold);
-            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
-        }
+/* Зелёный сектор «зеро» на ободе */
+.brand-wheel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from -10deg, var(--wheel-green) 0 20deg, transparent 20deg);
+    opacity: 0.9;
+}
 
-        textarea {
-            min-height: 250px;
-            resize: vertical;
-            line-height: 1.5;
-        }
+.brand h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+}
 
-        .button-group {
-            display: flex;
-            gap: 15px;
-            margin-top: 20px;
-        }
+/* Золотой блик, пробегающий по «3.0» */
+h1 .accent {
+    background: linear-gradient(110deg, #caa64f, #f6e2ac 42%, #fff8de 50%, #f6e2ac 58%, #caa64f);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: accent-sheen 5.5s ease-in-out infinite;
+}
 
-        .button-group button {
-            flex: 1;
-        }
+@keyframes accent-sheen {
+    0%, 20% { background-position: 130% 0; }
+    60%, 100% { background-position: -30% 0; }
+}
 
-        button {
-            background: linear-gradient(to right, var(--casino-red), var(--casino-dark-red));
-            color: var(--casino-light);
-            border: none;
-            padding: 15px 25px;
-            border-radius: 8px;
-            font-size: 1.2rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-weight: 600;
-            display: block;
-            width: 100%;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            box-shadow: 0 5px 15px rgba(198, 40, 40, 0.4);
-            position: relative;
-            overflow: hidden;
-        }
+.subtitle {
+    margin-top: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
 
-        button::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-            transition: 0.5s;
-        }
-
-        button:hover::before {
-            left: 100%;
-        }
-
-        button:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(198, 40, 40, 0.6);
-        }
-
-        button:active {
-            transform: translateY(1px);
-        }
-
-        #exportBtn {
-            background: linear-gradient(to right, var(--casino-green), var(--casino-dark-green));
-            box-shadow: 0 5px 15px rgba(46, 125, 50, 0.4);
-        }
-
-        #exportBtn:hover {
-            box-shadow: 0 8px 20px rgba(46, 125, 50, 0.6);
-        }
-
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none !important;
-        }
-
-        .slot-machine {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            margin: 30px 0;
-            perspective: 1000px;
-            flex-wrap: nowrap;
-            padding: 20px 0;
-        }
-
-        .slot {
-            width: 320px;
-            height: 420px;
-            background: linear-gradient(145deg, #1a1a1a, #0a0a0a);
-            border-radius: 12px;
-            overflow: hidden;
-            position: relative;
-            box-shadow:
-                inset 0 0 20px rgba(0, 0, 0, 0.8),
-                0 5px 15px rgba(0, 0, 0, 0.7);
-            border: 3px solid var(--casino-gold);
-            flex-shrink: 0;
-        }
-
-        .slot::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(135deg, transparent 30%, rgba(255, 215, 0, 0.1) 50%, transparent 70%);
-            z-index: 2;
-            pointer-events: none;
-        }
-
-        .slot-reel {
-            position: absolute;
-            width: 100%;
-            transition: transform 2s cubic-bezier(0.1, 0.8, 0.2, 1);
-            z-index: 1;
-        }
-
-        .slot-item {
-            height: 140px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 20px;
-            font-size: 15px;
-            color: white;
-            border-bottom: 1px solid rgba(255, 215, 0, 0.3);
-            background: rgba(30, 30, 30, 0.9);
-            line-height: 1.4;
-            overflow: hidden;
-            word-wrap: break-word;
-        }
-
-        .slot-item:nth-child(odd) {
-            background: rgba(40, 40, 40, 0.9);
-        }
-
-        .slot-center {
-            position: absolute;
-            top: 50%;
-            left: 0;
-            width: 100%;
-            height: 140px;
-            transform: translateY(-50%);
-            border-top: 3px solid var(--casino-gold);
-            border-bottom: 3px solid var(--casino-gold);
-            background: rgba(255, 215, 0, 0.15);
-            z-index: 10;
-            pointer-events: none;
-            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
-        }
-
-        .current-ticket {
-            background: linear-gradient(135deg, var(--casino-dark), var(--casino-dark-red));
-            border-radius: 12px;
-            padding: 25px;
-            margin-bottom: 20px;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.7);
-            border-left: 5px solid var(--casino-gold);
-            min-height: 200px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .current-ticket::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 5px;
-            background: linear-gradient(90deg, var(--casino-red), var(--casino-gold), var(--casino-green));
-        }
-
-        .ticket-header {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 15px;
-            border-bottom: 1px solid rgba(255, 215, 0, 0.3);
-            padding-bottom: 15px;
-        }
-
-        .ticket-title {
-            font-weight: bold;
-            color: var(--casino-gold);
-            font-size: 1.3rem;
-            text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
-        }
-
-        .ticket-questions {
-            list-style-type: decimal;
-            padding-left: 25px;
-        }
-
-        .ticket-questions li {
-            margin-bottom: 12px;
-            padding-left: 8px;
-            line-height: 1.5;
-            font-size: 1.05rem;
-        }
-
-        .results {
-            max-height: 600px;
-            overflow-y: auto;
-            padding-right: 10px;
-        }
-
-        .results::-webkit-scrollbar {
-            width: 10px;
-        }
-
-        .results::-webkit-scrollbar-track {
-            background: rgba(30, 30, 30, 0.8);
-            border-radius: 10px;
-        }
-
-        .results::-webkit-scrollbar-thumb {
-            background: linear-gradient(to bottom, var(--casino-red), var(--casino-dark-red));
-            border-radius: 10px;
-        }
-
-        .ticket {
-            background: linear-gradient(135deg, var(--casino-dark), var(--casino-dark-green));
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
-            border-left: 5px solid var(--casino-gold);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .ticket::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, var(--casino-green), var(--casino-gold), var(--casino-red));
-        }
-
-        .notification {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 15px 25px;
-            background: var(--casino-green);
-            color: white;
-            border-radius: 8px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
-            transform: translateX(150%);
-            transition: transform 0.4s ease;
-            z-index: 1000;
-            border-left: 5px solid var(--casino-gold);
-        }
-
-        .notification.show {
-            transform: translateX(0);
-        }
-
-        .stats {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 20px;
-            padding: 20px;
-            background: rgba(30, 30, 30, 0.8);
-            border-radius: 10px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
-            border: 1px solid var(--casino-red);
-        }
-
-        .stat-item {
-            text-align: center;
-            flex: 1;
-        }
-
-        .stat-value {
-            font-size: 1.8rem;
-            font-weight: bold;
-            color: var(--casino-gold);
-            text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
-        }
-
-        .stat-label {
-            font-size: 0.95rem;
-            opacity: 0.9;
-            margin-top: 5px;
-        }
-
-        .generation-progress {
-            margin-top: 25px;
-            text-align: center;
-            padding: 15px;
-            background: rgba(30, 30, 30, 0.8);
-            border-radius: 10px;
-            border: 1px solid var(--casino-green);
-        }
-
-        .progress-bar {
-            height: 12px;
-            background: rgba(50, 50, 50, 0.8);
-            border-radius: 6px;
-            overflow: hidden;
-            margin-top: 15px;
-            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(to right, var(--casino-red), var(--casino-gold));
-            width: 0%;
-            transition: width 0.5s ease;
-            box-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
-        }
-
-        .progress-text {
-            font-size: 1.1rem;
-            color: var(--casino-light);
-        }
-
-        .gold-text {
-            color: var(--casino-gold);
-            font-weight: bold;
-        }
-
-        .output-section.hidden {
-            display: none;
-        }
-
-        .current-ticket-container.hidden {
-            display: none;
-        }
-
-        @media (max-width: 1800px) {
-            .container {
-                min-width: auto;
-                max-width: 95%;
-            }
-
-            .slot-machine {
-                justify-content: flex-start;
-                overflow-x: auto;
-            }
-
-            .button-group {
-                flex-direction: column;
-            }
-        }
-        /* Стили для выбора темы (casino.css) */
+/* Выбор темы — компактный элемент в шапке */
 .theme-selector-container {
-    text-align: center;
-    margin-bottom: 20px;
-    padding: 15px;
-    background: rgba(30, 30, 30, 0.8);
-    border-radius: 10px;
-    border: 1px solid var(--casino-gold);
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
 .theme-selector-container label {
-    display: block;
-    margin-bottom: 10px;
-    color: var(--casino-gold);
-    font-weight: bold;
-    font-size: 1.1rem;
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
 }
 
-.theme-select {
-    background: rgba(20, 20, 20, 0.9);
-    color: var(--casino-light);
-    border: 2px solid var(--casino-gold);
-    padding: 10px 15px;
-    border-radius: 8px;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    width: 250px;
-    text-align: center;
+/* ============================= РАСКЛАДКА ================================ */
+
+.main-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
 }
 
-.theme-select:focus {
-    outline: none;
-    box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+.input-section,
+.output-section {
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 140px),
+        var(--surface);
+    border: 1px solid rgba(227, 197, 132, 0.16);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow), inset 0 0 0 1px rgba(242, 239, 230, 0.03);
 }
 
-.theme-select option {
-    background: var(--casino-dark);
-    color: var(--casino-light);
-    padding: 10px;
+.section-title {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 600;
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
 }
 
-/* Стили для выбора режима */
-.mode-select {
-    background: rgba(20, 20, 20, 0.9);
-    color: var(--casino-light);
-    border: 2px solid var(--casino-gold);
-    padding: 10px 15px;
-    border-radius: 8px;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    width: 250px;
-    text-align: center;
-    margin-bottom: 15px;
+/* Золотой ромб перед заголовком секции */
+.section-title::before {
+    content: "◆";
+    margin-right: 12px;
+    font-size: 0.7em;
+    vertical-align: 3px;
+    color: var(--accent);
 }
 
-.mode-select:focus {
-    outline: none;
-    box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
-}
-
-.mode-select option {
-    background: var(--casino-dark);
-    color: var(--casino-light);
-    padding: 10px;
-}
-
-/* Контейнер для практических задач */
-.practice-container {
-    background: rgba(30, 30, 30, 0.6);
-    border-radius: 10px;
-    padding: 20px;
-    margin: 20px 0;
-    border: 2px solid var(--casino-green);
+/* Короткий золотой штрих под заголовком секции */
+.section-title::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 56px;
+    height: 2px;
+    background: var(--accent);
 }
 
 .section-subtitle {
-    font-size: 1.2rem;
-    color: var(--casino-gold);
-    margin-bottom: 15px;
-    border-bottom: 1px solid var(--casino-green);
-    padding-bottom: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    margin-bottom: 12px;
+}
+
+/* =============================== ФОРМЫ ================================== */
+
+.form-group { margin-bottom: 18px; }
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+textarea,
+input[type="number"] {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font: 500 1rem var(--font-ui);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+textarea:focus,
+input[type="number"]:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+textarea {
+    min-height: 240px;
+    resize: vertical;
+    line-height: 1.55;
+}
+
+select.theme-select,
+select.mode-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 10px 38px 10px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2) var(--chevron) no-repeat right 12px center / 14px;
+    color: var(--text);
+    font: 600 0.95rem var(--font-ui);
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+select.theme-select:focus,
+select.mode-select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.mode-select { width: 100%; margin-bottom: 6px; }
+.theme-select { min-width: 170px; }
+
+select option {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+/* =============================== КНОПКИ ================================= */
+
+.button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.button-group button { flex: 1 1 220px; }
+
+button {
+    position: relative;
+    overflow: hidden;
+    padding: 14px 22px;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: 700 0.92rem var(--font-ui);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+/* Блик, пробегающий по кнопке при наведении */
+button::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 55%;
+    background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.5) 50%, transparent 100%);
+    transform: translateX(-160%) skewX(-18deg);
+    transition: transform 0.65s ease;
+    pointer-events: none;
+}
+
+button:hover::after { transform: translateX(340%) skewX(-18deg); }
+
+button:hover {
+    background: var(--accent-bright);
+    border-color: var(--accent-bright);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), 0 0 18px rgba(227, 197, 132, 0.25);
+}
+
+button:active { transform: translateY(0); }
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+button:disabled::after { display: none; }
+
+button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Вторичные действия — контурные */
+#exportBtn,
+.secondary-btn {
+    background: transparent;
+    color: var(--accent);
+    border-color: var(--border-strong);
+}
+
+#exportBtn:hover,
+.secondary-btn:hover {
+    background: rgba(227, 197, 132, 0.08);
+    border-color: var(--accent);
+}
+
+.secondary-btn {
+    width: auto;
+    white-space: nowrap;
+    padding: 12px 18px;
+}
+
+/* ============================ РУЛЕТКА (БАРБАНЫ) ========================= */
+
+/* Колёса переносятся по строчкам через flex-wrap, без горизонтального скролла */
+.slot-machine {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    margin: 30px 0 8px;
+}
+
+.slot-machine:empty { margin: 10px 0; }
+
+.slot {
+    width: var(--slot-width);
+    max-width: 100%;
+    padding: 16px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background:
+        radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.05), transparent 55%),
+        linear-gradient(180deg, #0a0d0b, #10140f);
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55), var(--shadow);
+}
+
+/* Латунный обод колеса */
+.wheel-frame {
+    position: relative;
+    width: var(--wheel-size);
+    height: var(--wheel-size);
+    padding: calc(var(--wheel-size) * 0.045);
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #ecd28f, #a97f35 55%, #6d4f1e 78%, #3f2c10);
+    box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.5),
+        inset 0 2px 6px rgba(255, 255, 255, 0.35),
+        inset 0 -4px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* Жёлоб для шарика у внутреннего края обода */
+.wheel-frame::after {
+    content: "";
+    position: absolute;
+    inset: 5%;
+    border-radius: 50%;
+    border: 2px solid rgba(0, 0, 0, 0.28);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.12);
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* Вращающаяся голова колеса (секторы задаёт JS через conic-gradient) */
+.wheel-rotor {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--wheel-black);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(0, 0, 0, 0.35);
+    will-change: transform;
+}
+
+.wheel-rotor.idle { animation: wheel-idle 30s linear infinite; }
+
+.wheel-rotor.spinning { filter: blur(0.7px); }
+
+@keyframes wheel-idle {
+    to { transform: rotate(360deg); }
+}
+
+/* Латунные спицы «паука» */
+.wheel-spokes::before,
+.wheel-spokes::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 4%;
+    bottom: 4%;
+    width: 5px;
+    transform: translateX(-50%);
+    border-radius: 3px;
+    background: linear-gradient(180deg, rgba(240, 215, 140, 0.9), rgba(160, 120, 50, 0.9));
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
+}
+
+.wheel-spokes::after { transform: translateX(-50%) rotate(90deg); }
+
+.wheel-numbers { position: absolute; inset: 0; }
+
+/* Номера вопросов по ободу */
+.wheel-num {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1.6em;
+    margin: -0.8em 0 0 -0.8em;
+    text-align: center;
+    font: 800 clamp(8px, calc(var(--wheel-size) / 22), 12px)/1.6 var(--font-ui);
+    color: #f7edd6;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+/* Центральная втулка */
+.wheel-hub {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 24%;
+    height: 24%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    z-index: 7;
+    background: radial-gradient(circle at 35% 30%, #f6e0a2, #b98f3f 58%, #6d4f1e);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55), inset 0 1px 3px rgba(255, 255, 255, 0.55), inset 0 -2px 5px rgba(0, 0, 0, 0.35);
+}
+
+.wheel-hub::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 34%;
+    height: 34%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3cf, #c9a24b 60%, #7a5a22);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.6);
+}
+
+/* Шарик на орбитном кольце */
+.ball-orbit {
+    position: absolute;
+    inset: 5.5%;
+    border-radius: 50%;
+    z-index: 6;
+    pointer-events: none;
+    will-change: transform;
+}
+
+.ball {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    width: 13px;
+    height: 13px;
+    margin-left: -6.5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #cfd2d6 55%, #8d9298);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
+}
+
+/* Указатель сверху */
+.wheel-pointer {
+    position: absolute;
+    top: -7px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9;
+    width: 0;
+    height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 18px solid var(--accent-bright);
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.55));
+}
+
+.wheel-pointer::after {
+    content: "";
+    position: absolute;
+    top: -11px;
+    left: -4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #c9ccd1 60%, #8d9298);
+}
+
+/* Плата с выпавшим вопросом */
+.slot-result {
+    width: 100%;
+    min-height: 88px;
+    padding: 10px 12px;
+    display: block;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.slot-result-chip {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px dashed var(--accent);
+    color: var(--accent);
+    font: 800 0.7rem/1.2 var(--font-ui);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.slot-result-text {
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: var(--text);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Вспышка, когда колесо остановилось */
+.slot-result.winner {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--focus-ring), 0 0 26px rgba(227, 197, 132, 0.22);
+    animation: result-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+@keyframes result-pop {
+    0% { transform: scale(0.92); opacity: 0.4; }
+    60% { transform: scale(1.04); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* Огнём подсвечиваем колёса после завершения всей генерации */
+.slot.won .wheel-frame { animation: won-glow 1.6s ease; }
+
+@keyframes won-glow {
+    0%, 100% {
+        box-shadow:
+            0 14px 30px rgba(0, 0, 0, 0.5),
+            inset 0 2px 6px rgba(255, 255, 255, 0.35),
+            inset 0 -4px 10px rgba(0, 0, 0, 0.45);
+    }
+    45% {
+        box-shadow:
+            0 0 38px rgba(227, 197, 132, 0.55),
+            0 14px 30px rgba(0, 0, 0, 0.5),
+            inset 0 2px 6px rgba(255, 255, 255, 0.35),
+            inset 0 -4px 10px rgba(0, 0, 0, 0.45);
+    }
+}
+
+/* ====================== ПРОГРЕСС И СТАТИСТИКА =========================== */
+
+.generation-progress {
+    margin-top: 22px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    text-align: center;
+}
+
+.progress-text { font-size: 0.95rem; color: var(--text-muted); }
+
+.gold-text { color: var(--accent); font-weight: 700; }
+
+.progress-bar {
+    height: 8px;
+    margin-top: 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background:
+        repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.28) 0 8px, transparent 8px 18px),
+        linear-gradient(90deg, var(--accent), var(--accent-bright));
+    background-size: 36px 100%, 100% 100%;
+    box-shadow: 0 0 14px rgba(227, 197, 132, 0.45);
+    transition: width 0.5s ease;
+    animation: progress-flow 0.9s linear infinite;
+}
+
+@keyframes progress-flow {
+    to { background-position: 36px 0, 0 0; }
+}
+
+/* Статистика — карточки-фишки, переносятся по flex-wrap */
+.stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.stat-item {
+    flex: 1 1 150px;
+    padding: 16px 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background:
+        radial-gradient(120% 140% at 50% -20%, rgba(227, 197, 132, 0.08), transparent 50%),
+        var(--surface-2);
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-item:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+}
+
+.stat-value {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.stat-label {
+    margin-top: 4px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* ========================= БИЛЕТЫ И РЕЗУЛЬТАТЫ ========================== */
+
+.placeholder {
+    padding: 60px 0;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.current-ticket {
+    min-height: 200px;
+    margin-bottom: 8px;
+    padding: 22px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+}
+
+.current-ticket-container.hidden { display: none; }
+.output-section.hidden { display: none; }
+
+.results {
+    max-height: 640px;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+.results::-webkit-scrollbar { width: 8px; }
+.results::-webkit-scrollbar-track { background: transparent; }
+.results::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 999px; }
+.results::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+
+/* Билет появляется с анимацией и угловой мастью */
+.ticket {
+    position: relative;
+    margin-bottom: 16px;
+    padding: 20px 22px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+    animation: ticket-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.ticket::before {
+    content: "♠";
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--accent);
+    opacity: 0.35;
+    pointer-events: none;
+}
+
+.ticket:nth-child(even)::before {
+    content: "♥";
+    color: var(--danger);
+}
+
+@keyframes ticket-in {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+}
+
+.ticket:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+}
+
+.ticket-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.ticket-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.ticket-section { margin-bottom: 18px; }
+.ticket-section:last-child { margin-bottom: 0; }
+
+.ticket-questions,
+.ticket-tasks { padding-left: 22px; }
+
+.ticket-questions li,
+.ticket-tasks li {
+    margin-bottom: 9px;
+    line-height: 1.5;
+    font-size: 0.98rem;
+}
+
+.ticket-questions li::marker,
+.ticket-tasks li::marker { color: var(--accent); font-weight: 700; }
+
+.ticket-tasks li strong { color: var(--accent); }
+
+/* ====================== ПРАКТИЧЕСКИЕ ЗАДАЧИ ============================= */
+
+.practice-container {
+    margin: 20px 0;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--success);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.02);
 }
 
 .input-with-button {
     display: flex;
-    gap: 10px;
+    flex-wrap: wrap;
     align-items: center;
+    gap: 10px;
 }
 
-.input-with-button input {
-    flex: 1;
-}
+.input-with-button input { flex: 1 1 120px; }
 
-.secondary-btn {
-    background: linear-gradient(to right, var(--casino-green), var(--casino-dark-green));
-    padding: 12px 20px;
-    font-size: 1rem;
-    width: auto;
-    white-space: nowrap;
-    box-shadow: 0 5px 15px rgba(46, 125, 50, 0.4);
-}
-
-.secondary-btn:hover {
-    background: linear-gradient(to right, var(--casino-green), var(--casino-dark-green));
-}
-
-/* Контейнер для полей ввода задач */
 .tasks-input-container {
     max-height: 300px;
     overflow-y: auto;
-    margin-top: 15px;
-    padding-right: 10px;
+    margin-top: 14px;
+    padding-right: 6px;
 }
 
-.tasks-input-container::-webkit-scrollbar {
-    width: 8px;
-}
+.tasks-input-container::-webkit-scrollbar { width: 8px; }
+.tasks-input-container::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 999px; }
 
-.tasks-input-container::-webkit-scrollbar-track {
-    background: rgba(30, 30, 30, 0.8);
-    border-radius: 10px;
-}
-
-.tasks-input-container::-webkit-scrollbar-thumb {
-    background: linear-gradient(to bottom, var(--casino-blue), #0d47a1);
-    border-radius: 10px;
-}
-
-.task-input-group {
-    margin-bottom: 15px;
-}
+.task-input-group { margin-bottom: 14px; }
 
 .task-input-group label {
-    display: block;
-    margin-bottom: 5px;
-    color: var(--casino-light);
-    font-weight: normal;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
 }
 
 .task-input-group textarea {
     min-height: 60px;
-    resize: vertical;
     font-size: 0.95rem;
-    background: rgba(40, 40, 40, 0.9);
-    border: 1px solid var(--casino-green); 
 }
 
-.task-input-group textarea:focus {
-    border-color: var(--casino-gold);
-    box-shadow: 0 0 10px rgba(46, 125, 50, 0.5); /* Изменено */
+/* ============================= УВЕДОМЛЕНИЯ ============================== */
+
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    padding: 13px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: var(--radius-sm);
+    background: var(--success);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    box-shadow: var(--shadow);
+    transform: translateX(150%);
+    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
 
-/* Стили для отображения билетов с задачами */
-.ticket-section {
-    margin-bottom: 20px;
+.notification.show { transform: translateX(0); }
+
+/* ============================ АДАПТИВНОСТЬ ============================== */
+
+@media (max-width: 1100px) {
+    .main-content { grid-template-columns: 1fr; }
 }
 
-.ticket-section:last-child {
-    margin-bottom: 0;
+@media (max-width: 860px) {
+    :root {
+        --wheel-size: 188px;
+        --slot-width: 234px;
+    }
 }
 
-.ticket-tasks {
-    list-style-type: decimal;
-    padding-left: 25px;
+@media (max-width: 720px) {
+    body { padding: 16px 14px 48px; }
+    header { padding: 18px 20px; }
+    .input-section, .output-section { padding: 20px 18px; }
+    .theme-selector-container { width: 100%; justify-content: space-between; }
+    .theme-select { flex: 1; }
 }
 
-.ticket-tasks li {
-    margin-bottom: 10px;
-    padding-left: 8px;
-    line-height: 1.5;
-    font-size: 1.05rem;
-    background: rgba(30, 30, 30, 0.5);
-    padding: 10px;
-    border-radius: 5px;
-    border-left: 3px solid var(--casino-green);
+@media (max-width: 520px) {
+    :root {
+        --wheel-size: 162px;
+        --slot-width: 206px;
+    }
+    .brand-wheel { width: 50px; height: 50px; }
 }
 
-.ticket-tasks li strong {
-    color: var(--casino-gold);
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }

@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         snowContainer.innerHTML = '';
         
-        for (let i = 0; i < 50; i++) {
+        for (let i = 0; i < 36; i++) {
             const snowflake = document.createElement('div');
             snowflake.classList.add('snowflake');
             
@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             const duration = Math.random() * 10 + 5;
             snowflake.style.animationDuration = `${duration}s`;
-            snowflake.style.opacity = Math.random() * 0.5 + 0.3;
+            snowflake.style.opacity = Math.random() * 0.4 + 0.25;
             
             snowContainer.appendChild(snowflake);
         }
@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 break;
                 
             case 'halloween':
-                showNotification('Тема Хэллоуин скоро будет доступна!', 'info');
+                showNotification('Тема Хэллоуин скоро будет доступна', 'info');
                 break;
         }
         
@@ -99,10 +99,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const isPracticeMode = mode === 'theory_practice';
         
         practiceContainer.style.display = isPracticeMode ? 'block' : 'none';
-        
-        questionsTextarea.placeholder = isPracticeMode 
-            ? 'Введите теоретические вопросы здесь...' 
-            : 'Введите вопросы здесь...';
         
         if (!isPracticeMode) {
             tasksCountInput.value = 0;
@@ -121,16 +117,12 @@ document.addEventListener('DOMContentLoaded', function() {
         
         notification.textContent = message;
         notification.className = 'notification';
-        
-        const isNewYearTheme = document.body.classList.contains('newyear-theme');
-        
-        if (type === 'error') {
-            notification.style.background = isNewYearTheme ? 'var(--ny-red, #c62828)' : 'var(--casino-red, #c62828)';
-        } else if (type === 'info') {
-            notification.style.background = isNewYearTheme ? 'var(--ny-blue, #1565c0)' : 'var(--casino-blue, #1565c0)';
-        } else {
-            notification.style.background = isNewYearTheme ? 'var(--ny-green, #1b5e20)' : 'var(--casino-green, #2e7d32)';
-        }
+
+        // Цвет берётся из токенов темы, поэтому переключается автоматически
+        notification.style.background =
+            type === 'error' ? 'var(--danger)' :
+            type === 'info' ? 'var(--info)' :
+            'var(--success)';
         
         notification.classList.add('show');
         
@@ -176,7 +168,13 @@ document.addEventListener('DOMContentLoaded', function() {
         return tasksList;
     }
     
-    // 9. Функции для работы со слотами
+    // 9. Функции для работы с рулеточными колёсами
+    const WHEEL_LABELS_MAX = 24; // максимум номеров на об оде колеса
+
+    function mod360(angle) {
+        return ((angle % 360) + 360) % 360;
+    }
+
     function createSlots(count) {
         slotMachine.innerHTML = '';
         slots = [];
@@ -185,88 +183,204 @@ document.addEventListener('DOMContentLoaded', function() {
             const slot = document.createElement('div');
             slot.className = 'slot';
             
-            const reel = document.createElement('div');
-            reel.className = 'slot-reel';
-            reel.id = `reel-${i}`;
+            const frame = document.createElement('div');
+            frame.className = 'wheel-frame';
             
-            const center = document.createElement('div');
-            center.className = 'slot-center';
+            const rotor = document.createElement('div');
+            rotor.className = 'wheel-rotor idle';
             
-            slot.appendChild(reel);
-            slot.appendChild(center);
+            const spokes = document.createElement('div');
+            spokes.className = 'wheel-spokes';
+            
+            const numbers = document.createElement('div');
+            numbers.className = 'wheel-numbers';
+            
+            rotor.appendChild(spokes);
+            rotor.appendChild(numbers);
+            
+            const hub = document.createElement('div');
+            hub.className = 'wheel-hub';
+            
+            const ballOrbit = document.createElement('div');
+            ballOrbit.className = 'ball-orbit';
+            
+            const ball = document.createElement('div');
+            ball.className = 'ball';
+            ballOrbit.appendChild(ball);
+            
+            const pointer = document.createElement('div');
+            pointer.className = 'wheel-pointer';
+            
+            frame.appendChild(rotor);
+            frame.appendChild(ballOrbit);
+            frame.appendChild(hub);
+            frame.appendChild(pointer);
+            
+            const result = document.createElement('div');
+            result.className = 'slot-result';
+            
+            const resultChip = document.createElement('span');
+            resultChip.className = 'slot-result-chip';
+            resultChip.textContent = '—';
+            
+            const resultText = document.createElement('span');
+            resultText.className = 'slot-result-text';
+            resultText.textContent = 'Ожидание рулетки';
+            
+            result.appendChild(resultChip);
+            result.appendChild(resultText);
+            
+            slot.appendChild(frame);
+            slot.appendChild(result);
             slotMachine.appendChild(slot);
             
             slots.push({
-                element: reel,
-                position: 0,
+                element: slot,
+                rotor: rotor,
+                numbers: numbers,
+                ballOrbit: ballOrbit,
+                resultEl: result,
+                resultChip: resultChip,
+                resultText: resultText,
+                rotation: 0,
+                ballRotation: 0,
+                itemCount: 0,
+                items: [],
+                label: 'Вопрос',
+                signature: null,
                 spinning: false
             });
         }
     }
     
-    function fillSlotReel(slotIndex, items) {
-        const reel = slots[slotIndex].element;
-        reel.innerHTML = '';
+    function fillSlotReel(slotIndex, items, label) {
+        const slot = slots[slotIndex];
         
-        const extendedItems = [...items, ...items, ...items];
+        slot.items = items;
+        slot.label = label || 'Вопрос';
+        slot.itemCount = items.length;
+        slot.resultChip.textContent = slot.label;
+        slot.resultText.textContent = 'Ожидание рулетки';
+        slot.resultText.title = '';
         
-        extendedItems.forEach((item, index) => {
-            const slotItem = document.createElement('div');
-            slotItem.className = 'slot-item';
-            slotItem.textContent = item;
-            slotItem.dataset.index = index % items.length;
-            reel.appendChild(slotItem);
-        });
+        // Пересобираем колесо только если пул изменился
+        const signature = items.join('\u0001');
+        if (slot.signature === signature) return;
+        slot.signature = signature;
         
-        slots[slotIndex].position = items.length * 140;
-        reel.style.transform = `translateY(-${slots[slotIndex].position}px)`;
+        const count = items.length;
+        const theta = 360 / count;
+        
+        // Сектора чередуются как в рулетке: первый — зелёный, дальше красный/чёрный,
+        // между ними — золотые разделители
+        const stops = ['var(--wheel-line) 0deg 0.6deg'];
+        
+        for (let i = 0; i < count; i++) {
+            const start = i * theta;
+            const end = (i + 1) * theta;
+            const color = i === 0
+                ? 'var(--wheel-green)'
+                : (i % 2 === 1 ? 'var(--wheel-red)' : 'var(--wheel-black)');
+            
+            stops.push(`${color} ${(start + 0.6).toFixed(3)}deg ${(end - 0.6).toFixed(3)}deg`);
+            
+            if (i < count - 1) {
+                stops.push(`var(--wheel-line) ${(end - 0.6).toFixed(3)}deg ${(end + 0.6).toFixed(3)}deg`);
+            }
+        }
+        
+        stops.push(`var(--wheel-line) ${(360 - 0.6).toFixed(3)}deg 360deg`);
+        slot.rotor.style.background = `conic-gradient(from ${(-theta / 2).toFixed(3)}deg, ${stops.join(', ')})`;
+        
+        // Номера по ободу колеса (при большом пуле — через один)
+        slot.numbers.innerHTML = '';
+        const labelStep = Math.max(1, Math.ceil(count / WHEEL_LABELS_MAX));
+        const radius = 'calc(var(--wheel-size) * -0.5 + 17px)';
+        
+        for (let i = 0; i < count; i += labelStep) {
+            const num = document.createElement('span');
+            num.className = 'wheel-num';
+            num.textContent = i + 1;
+            num.style.transform = `rotate(${(i * theta).toFixed(3)}deg) translateY(${radius})`;
+            slot.numbers.appendChild(num);
+        }
     }
     
     function spinSlot(slotIndex, targetIndex, duration, callback) {
         const slot = slots[slotIndex];
-        const itemHeight = 140;
         
-        const targetPosition = targetIndex * itemHeight;
+        // Угол, при котором нужный сектор оказывается под указателем сверху
+        const theta = 360 / Math.max(slot.itemCount, 1);
+        const jitter = (Math.random() - 0.5) * theta * 0.55;
+        const desired = mod360(-targetIndex * theta + jitter);
+        
+        const extraTurns = 4 + Math.floor(Math.random() * 3); // 4–6 полных оборотов
+        const startRot = slot.rotation;
+        const target = startRot + extraTurns * 360 + mod360(desired - startRot);
+        
+        // Шарик бежит в обратную сторону и садится на указатель (сверху);
+        // число оборотов кратно 360°, чтобы точка посадки совпадала с указателем
+        const startBall = slot.ballRotation;
+        const ballTarget = startBall - mod360(startBall) - extraTurns * 360 * 2;
         
         slot.spinning = true;
+        slot.rotor.classList.remove('idle');
+        slot.rotor.classList.add('spinning');
         
-        const startTime = Date.now();
-        const startPosition = slot.position;
+        const startTime = performance.now();
         
-        function animate() {
+        function animate(now) {
             if (!slot.spinning) return;
             
-            const elapsed = Date.now() - startTime;
-            const progress = Math.min(elapsed / duration, 1);
+            const progress = Math.min((now - startTime) / duration, 1);
+            const ease = 1 - Math.pow(1 - progress, 5); // плавное торможение, как у колеса
             
-            const easeOut = 1 - Math.pow(1 - progress, 4);
+            slot.rotation = startRot + (target - startRot) * ease;
+            slot.rotor.style.transform = `rotate(${slot.rotation}deg)`;
             
-            const newPosition = startPosition + (targetPosition - startPosition) * easeOut;
-            slot.position = newPosition;
-            slot.element.style.transform = `translateY(-${newPosition}px)`;
+            const ballProgress = Math.min(progress * 1.12, 1);
+            const ballEase = 1 - Math.pow(1 - ballProgress, 3);
+            slot.ballRotation = startBall + (ballTarget - startBall) * ballEase;
+            slot.ballOrbit.style.transform = `rotate(${slot.ballRotation}deg)`;
             
             if (progress < 1) {
                 requestAnimationFrame(animate);
             } else {
                 slot.spinning = false;
+                slot.rotor.classList.remove('spinning');
+                
+                const item = slot.items[targetIndex] || '';
+                slot.resultChip.textContent = `${slot.label} №${targetIndex + 1}`;
+                slot.resultText.textContent = item;
+                slot.resultText.title = item;
+                
+                slot.resultEl.classList.remove('winner');
+                void slot.resultEl.offsetWidth; // перезапуск анимации
+                slot.resultEl.classList.add('winner');
+                
                 if (callback) callback();
             }
         }
         
-        animate();
+        requestAnimationFrame(animate);
     }
     
     function spinAllSlots(indices, duration, callback) {
         let completed = 0;
         const total = slots.length;
         
+        // Колёса останавливаются не одновременно — как в настоящей рулетке
         indices.forEach((index, slotIndex) => {
-            spinSlot(slotIndex, index, duration, () => {
-                completed++;
-                if (completed === total && callback) {
-                    callback();
-                }
-            });
+            const delay = slotIndex * 240 + Math.random() * 140;
+            
+            setTimeout(() => {
+                spinSlot(slotIndex, index, duration, () => {
+                    completed++;
+                    if (completed === total && callback) {
+                        callback();
+                    }
+                });
+            }, delay);
         });
     }
     
@@ -442,12 +556,12 @@ document.addEventListener('DOMContentLoaded', function() {
             const tasksCount = parseInt(tasksCountInput.value);
             
             if (tasksCount < 1) {
-                showNotification('Введите количество задач больше 0!', 'error');
+                showNotification('Введите количество задач больше 0', 'error');
                 return;
             }
             
             if (tasksCount > 100) {
-                showNotification('Количество задач не должно превышать 100!', 'error');
+                showNotification('Количество задач не должно превышать 100', 'error');
                 return;
             }
             
@@ -460,7 +574,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 taskGroup.innerHTML = `
                     <label for="task-${i}">Задача ${i + 1}:</label>
-                    <textarea id="task-${i}" placeholder="Введите текст задачи ${i + 1}..." rows="2"></textarea>
+                    <textarea id="task-${i}" rows="2"></textarea>
                 `;
                 
                 tasksInputContainer.appendChild(taskGroup);
@@ -490,42 +604,42 @@ document.addEventListener('DOMContentLoaded', function() {
             tasksPerTicket = parseInt(tasksPerTicketInput.value) || 0;
             
             if (tasksCountInput.value === '0' || tasks.length === 0) {
-                showNotification('Сначала создайте и заполните задачи!', 'error');
+                showNotification('Сначала создайте и заполните задачи', 'error');
                 return;
             }
             
             if (tasksPerTicket < 1) {
-                showNotification('Количество задач в билете должно быть больше 0!', 'error');
+                showNotification('Количество задач в билете должно быть больше 0', 'error');
                 return;
             }
             
             if (tasks.length < tasksPerTicket) {
-                showNotification('В пуле задач меньше, чем требуется для одного билета!', 'error');
+                showNotification('В пуле задач меньше, чем требуется для одного билета', 'error');
                 return;
             }
         }
         
         // Общая валидация
         if (questions.length === 0) {
-            showNotification('Добавьте хотя бы один вопрос!', 'error');
+            showNotification('Добавьте хотя бы один вопрос', 'error');
             hideCurrentTicketSection();
             return;
         }
         
         if (studentsCount < 1) {
-            showNotification('Количество студентов должно быть больше 0!', 'error');
+            showNotification('Количество студентов должно быть больше 0', 'error');
             hideCurrentTicketSection();
             return;
         }
         
         if (questionsPerTicket < 1) {
-            showNotification('Количество вопросов в билете должно быть больше 0!', 'error');
+            showNotification('Количество вопросов в билете должно быть больше 0', 'error');
             hideCurrentTicketSection();
             return;
         }
         
         if (questions.length < questionsPerTicket) {
-            showNotification('В пуле вопросов меньше, чем требуется для одного билета!', 'error');
+            showNotification('В пуле вопросов меньше, чем требуется для одного билета', 'error');
             hideCurrentTicketSection();
             return;
         }
@@ -549,7 +663,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         if (mode === 'theory_practice' && tasksPerTicket > 0) {
             for (let i = 0; i < tasksPerTicket; i++) {
-                fillSlotReel(questionsPerTicket + i, tasks.map((t, idx) => `Задача ${idx + 1}`));
+                fillSlotReel(questionsPerTicket + i, tasks.map((t, idx) => `Задача ${idx + 1}`), 'Задача');
             }
         }
         
@@ -574,21 +688,23 @@ document.addEventListener('DOMContentLoaded', function() {
             uniqueQuestionsSpan.textContent = usedQuestions.size + (usedTasks.size > 0 ? ` (+${usedTasks.size} задач)` : '');
             generatedTicketsSpan.textContent = i + 1;
             
-            const questionIndices = generatedTickets[i].questions.map(q => questions.indexOf(q) + questions.length);
+            const questionIndices = generatedTickets[i].questions.map(q => questions.indexOf(q));
             const taskIndices = generatedTickets[i].tasks 
-                ? generatedTickets[i].tasks.map(t => tasks.indexOf(t) + tasks.length) 
+                ? generatedTickets[i].tasks.map(t => tasks.indexOf(t)) 
                 : [];
             
             const allIndices = [...questionIndices, ...taskIndices];
             
             await new Promise(resolve => {
-                spinAllSlots(allIndices, 2000, () => {
-                    setTimeout(resolve, 1500);
+                spinAllSlots(allIndices, 3000, () => {
+                    setTimeout(resolve, 1200);
                 });
             });
             
             displayFinalTicket(generatedTickets[i]);
         }
+        
+        slots.forEach(slot => slot.element.classList.add('won'));
         
         isGenerating = false;
         generateBtn.disabled = false;
@@ -598,12 +714,12 @@ document.addEventListener('DOMContentLoaded', function() {
             hideCurrentTicketSection();
         }, 500);
         
-        showNotification(`Успешно сгенерировано ${studentsCount} билетов!`);
+        showNotification(`Сгенерировано ${studentsCount} билетов`);
     });
     
     exportBtn.addEventListener('click', function() {
         if (generatedTickets.length === 0) {
-            showNotification('Сначала сгенерируйте билеты!', 'error');
+            showNotification('Сначала сгенерируйте билеты', 'error');
             return;
         }
         
@@ -662,10 +778,10 @@ document.addEventListener('DOMContentLoaded', function() {
             
             XLSX.writeFile(wb, fileName);
             
-            showNotification(`Экспортировано ${generatedTickets.length} билетов в Excel!`);
+            showNotification(`Экспортировано ${generatedTickets.length} билетов в Excel`);
         } catch (error) {
             console.error('Ошибка при экспорте в Excel:', error);
-            showNotification('Ошибка при экспорте в Excel!', 'error');
+            showNotification('Ошибка при экспорте в Excel', 'error');
         }
     });
     
