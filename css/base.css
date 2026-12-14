@@ -1,39 +1,14 @@
 /* ==========================================================================
-   Деп IT 3.0 — базовая раскладка и тема «Казино» (по умолчанию)
+   Деп IT 3.0 — базовая раскладка и компоненты
    --------------------------------------------------------------------------
-   Цвета, радиусы и шрифты собраны в токены :root. Новогодняя тема
-   (css/newyear.css) переопределяет их в body.newyear-theme, поэтому
-   раскладка и поведение общие для обеих тем.
+   Нейтральная часть стилей: сброс, токены раскладки, сетка, формы, кнопки,
+   рулетка, билеты, уведомления, адаптивность. Цвета и декор живут в темах:
+   themes/casino.css (палитра по умолчанию) и themes/newyear.css — они
+   переопределяют токены в body.newyear-theme, поэтому раскладка и
+   поведение общие для обеих тем.
    ========================================================================== */
 
 :root {
-    /* — Палитра казино: уголь, зелёное сукно, шампанское золото — */
-    --bg: #0d100e;
-    --glow-1: rgba(31, 94, 71, 0.30);      /* сукно */
-    --glow-2: rgba(154, 45, 37, 0.16);     /* каратный */
-    --glow-3: rgba(31, 94, 71, 0.15);
-    --surface: #151a17;
-    --surface-2: #1a201c;
-    --surface-3: #202822;
-    --border: rgba(242, 239, 230, 0.09);
-    --border-strong: rgba(227, 197, 132, 0.38);
-    --text: #f2efe6;
-    --text-muted: #a4a89c;
-    --accent: #e3c584;                     /* шампанское золото */
-    --accent-bright: #f3ddb0;
-    --accent-ink: #1b150e;
-    --danger: #c0453a;
-    --success: #2f8f6b;
-    --info: #5b8fc7;
-    --focus-ring: rgba(227, 197, 132, 0.35);
-    --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-
-    /* — Рулетка: сектора колеса и латунь — */
-    --wheel-red: #b02a21;
-    --wheel-black: #1a1410;
-    --wheel-green: #1f7a4d;
-    --wheel-line: rgba(240, 215, 140, 0.75);
-
     --radius-lg: 18px;
     --radius-md: 12px;
     --radius-sm: 9px;
@@ -60,43 +35,17 @@ body {
     min-height: 100vh;
     padding: 28px clamp(16px, 4vw, 48px) 64px;
     overflow-x: hidden;
-    background:
-        /* тёплый свет сцены сверху, как в казино */
-        radial-gradient(900px 380px at 50% -10%, rgba(201, 106, 55, 0.14), transparent 65%),
-        radial-gradient(1100px 540px at 12% -10%, var(--glow-1), transparent 65%),
-        radial-gradient(950px 560px at 100% 108%, var(--glow-2), transparent 60%),
-        radial-gradient(760px 460px at 90% -6%, var(--glow-3), transparent 60%),
-        /* зелёное сукно стола у нижней кромки */
-        radial-gradient(1400px 720px at 50% 118%, rgba(20, 84, 60, 0.30), transparent 62%),
-        var(--bg);
     -webkit-font-smoothing: antialiased;
 }
 
-/* Масти карт на фоне — едва заметная декорация */
+/* Фоновая декорация тем: подложка и декоративные псевдоэлементы
+   задают themes/casino.css и themes/newyear.css */
 body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    opacity: 0.09;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Ctext x='18' y='48' font-size='30' fill='%23e3c584'%3E%E2%99%A0%3C/text%3E%3Ctext x='100' y='72' font-size='26' fill='%23e3c584'%3E%E2%99%A5%3C/text%3E%3Ctext x='42' y='124' font-size='26' fill='%23e3c584'%3E%E2%99%A6%3C/text%3E%3Ctext x='118' y='142' font-size='30' fill='%23e3c584'%3E%E2%99%A3%3C/text%3E%3C/svg%3E");
-}
-
-/* Медленный сквозной «прожектор» по всей странице */
-body::after {
-    content: "";
-    position: fixed;
-    inset: -20%;
-    z-index: 0;
-    pointer-events: none;
-    background: linear-gradient(115deg, transparent 42%, rgba(243, 221, 176, 0.05) 50%, transparent 58%);
-    transform: translateX(-30%);
-    animation: light-sweep 16s ease-in-out infinite alternate;
-}
-
-@keyframes light-sweep {
-    to { transform: translateX(30%); }
 }
 
 .container {

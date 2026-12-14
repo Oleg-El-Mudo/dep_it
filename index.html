@@ -9,11 +9,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-    <!-- Основной стиль казино -->
-    <link rel="stylesheet" href="css/casino.css" id="current-theme">
-    
-    <!-- Новогодний стиль (по умолчанию отключен) -->
-    <link rel="stylesheet" href="css/newyear.css" disabled id="newyear-theme">
+    <!-- Стили: базовая раскладка и компоненты -->
+    <link rel="stylesheet" href="css/base.css">
+    <!-- Темы: казино (по умолчанию) и новогодняя (отключена до включения) -->
+    <link rel="stylesheet" href="css/themes/casino.css" id="current-theme">
+    <link rel="stylesheet" href="css/themes/newyear.css" disabled id="newyear-theme">
     <!-- Подключаем библиотеку SheetJS для работы с Excel -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
@@ -40,57 +40,55 @@
 
         <div class="main-content">
             <section class="input-section">
-                <!-- В файле index.html, внутри section class="input-section" -->
+                <div class="form-group">
+                    <label for="modeSelect">Режим генерации:</label>
+                    <select id="modeSelect" class="mode-select">
+                        <option value="theory" selected>Теория</option>
+                        <option value="theory_practice">Теория + Практика</option>
+                    </select>
+                </div>
 
-<div class="form-group">
-    <label for="modeSelect">Режим генерации:</label>
-    <select id="modeSelect" class="mode-select">
-        <option value="theory" selected>Теория</option>
-        <option value="theory_practice">Теория + Практика</option>
-    </select>
-</div>
+                <div class="form-group">
+                    <label for="questions">Список теоретических вопросов (по одному на строку):</label>
+                    <textarea id="questions"></textarea>
+                </div>
 
-<div class="form-group">
-    <label for="questions">Список теоретических вопросов (по одному на строку):</label>
-    <textarea id="questions"></textarea>
-</div>
+                <div class="form-group">
+                    <label for="studentsCount">Количество студентов (билетов):</label>
+                    <input type="number" id="studentsCount" min="1" value="11">
+                </div>
 
-<div class="form-group">
-    <label for="studentsCount">Количество студентов (билетов):</label>
-    <input type="number" id="studentsCount" min="1" value="11">
-</div>
+                <div class="form-group">
+                    <label for="questionsPerTicket">Количество теоретических вопросов в билете:</label>
+                    <input type="number" id="questionsPerTicket" min="1" value="5">
+                </div>
 
-<div class="form-group">
-    <label for="questionsPerTicket">Количество теоретических вопросов в билете:</label>
-    <input type="number" id="questionsPerTicket" min="1" value="5">
-</div>
+                <!-- Контейнер для практических задач (изначально скрыт) -->
+                <div id="practiceContainer" class="practice-container" style="display: none;">
+                    <h3 class="section-subtitle">Практические задачи</h3>
 
-<!-- Контейнер для практических задач (изначально скрыт) -->
-<div id="practiceContainer" class="practice-container" style="display: none;">
-    <h3 class="section-subtitle">Практические задачи</h3>
-    
-    <div class="form-group">
-        <label for="tasksCount">Общее количество практических задач:</label>
-        <div class="input-with-button">
-            <input type="number" id="tasksCount" min="0" value="0">
-            <button type="button" id="generateTasksBtn" class="secondary-btn">Создать поля для задач</button>
-        </div>
-    </div>
-    
-    <div class="form-group">
-        <label for="tasksPerTicket">Количество практических задач в билете:</label>
-        <input type="number" id="tasksPerTicket" min="0" value="0" disabled>
-    </div>
-    
-    <div id="tasksInputContainer" class="tasks-input-container">
-        <!-- Поля для задач будут генерироваться динамически -->
-    </div>
-</div>
+                    <div class="form-group">
+                        <label for="tasksCount">Общее количество практических задач:</label>
+                        <div class="input-with-button">
+                            <input type="number" id="tasksCount" min="0" value="0">
+                            <button type="button" id="generateTasksBtn" class="secondary-btn">Создать поля для задач</button>
+                        </div>
+                    </div>
 
-<div class="button-group">
-    <button id="generateBtn">Запустить генерацию</button>
-    <button id="exportBtn" disabled>Экспорт в Excel</button>
-</div>
+                    <div class="form-group">
+                        <label for="tasksPerTicket">Количество практических задач в билете:</label>
+                        <input type="number" id="tasksPerTicket" min="0" value="0" disabled>
+                    </div>
+
+                    <div id="tasksInputContainer" class="tasks-input-container">
+                        <!-- Поля для задач будут генерироваться динамически -->
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="generateBtn">Запустить генерацию</button>
+                    <button id="exportBtn" disabled>Экспорт в Excel</button>
+                </div>
 
                 <div class="slot-machine" id="slotMachine">
                     <!-- Слоты будут созданы динамически -->
@@ -138,8 +136,8 @@
 
     <div class="notification" id="notification">Билеты сгенерированы</div>
 
-    <!-- Подключаем скрипты -->
-    <script src="js/script.js"></script>
+    <!-- Точка входа: ES-модули, остальные подключаются из неё -->
+    <script type="module" src="js/main.js"></script>
 </body>
 
 </html>
