@@ -2,9 +2,9 @@
    Деп IT 3.0 — базовая раскладка и компоненты
    --------------------------------------------------------------------------
    Нейтральная часть стилей: сброс, токены раскладки, сетка, формы, кнопки,
-   рулетка, билеты, уведомления, адаптивность. Цвета и декор живут в темах:
-   themes/casino.css (палитра по умолчанию) и themes/newyear.css — они
-   переопределяют токены в body.newyear-theme, поэтому раскладка и
+   liquid glass, рулетка, билеты, уведомления, адаптивность. Цвета и декор
+   живут в темах: themes/casino.css (палитра по умолчанию) и themes/newyear.css
+   — они переопределяют токены в body.newyear-theme, поэтому раскладка и
    поведение общие для обеих тем.
    ========================================================================== */
 
@@ -21,6 +21,22 @@
     --slot-width: 252px;
 
     --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23e3c584' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+    /* — Liquid Glass: прозрачное преломляющее стекло —
+       --glass-refraction-scale задаёт силу линзы в px (рекомендуется 18–32);
+       значение синхронизируется с атрибутом scale фильтра #liquid-lens
+       модулем js/liquid-glass.js. --glass-tint и --glass-highlight можно
+       переопределять локально, например у .notification. */
+    --glass-refraction-scale: 24;
+    --glass-tint: rgba(255, 255, 255, 0.04);       /* минимальная тонировка */
+    --glass-highlight: rgba(255, 255, 255, 0.28);  /* кромка и блик поверхности */
+    --glass-radius: 24px;                          /* скругление «под линзу» */
+    --glass-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.75),          /* каустика сверху */
+        inset 1px 0 2px rgba(0, 220, 255, 0.25),              /* хром. аберрация слева */
+        inset -1px 0 2px rgba(255, 80, 180, 0.2),             /* хром. аберрация справа */
+        inset 0 -3px 6px rgba(0, 0, 0, 0.18),                 /* тень толщины стекла */
+        0 16px 36px -8px rgba(0, 0, 0, 0.25);                 /* отрыв от фона */
 }
 
 /* ============================== БАЗА ==================================== */
@@ -55,6 +71,56 @@ body::before {
     margin: 0 auto;
 }
 
+/* =========================== LIQUID GLASS ================================ */
+
+/* Прозрачное «жидкое стекло» (Clear Refractive Glass, MagicOS 11 / iOS 26):
+   фон за блоком остаётся кристально чётким, но геометрически преломляется
+   SVG-фильтром #liquid-lens из index.html — feImage-карта смещений
+   (R — сдвиг по X, G — по Y) + feDisplacementMap. Blur нигде не используется.
+   Требуется position: relative + overflow: hidden (заданы здесь) и отсутствие
+   transform/opacity < 1 у родительских контейнеров. */
+
+.liquid-glass {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--glass-radius);
+    background: var(--glass-tint);
+    border: 1px solid var(--glass-highlight);
+    /* Преломление фона картой смещений + лёгкая оптика. Строго без blur(). */
+    -webkit-backdrop-filter: url(#liquid-lens) contrast(1.08) saturate(1.15);
+    backdrop-filter: url(#liquid-lens) contrast(1.08) saturate(1.15);
+    /* Фаска и каустика: блик сверху, хроматические края, толщина, отрыв */
+    box-shadow: var(--glass-shadow);
+    /* Наследуется всем содержимым: читаемость поверх неразмытого фона */
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* Поверхностный блик (specular glare): диагональный, гаснет к 45% */
+.liquid-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, var(--glass-highlight) 0%, transparent 45%);
+    pointer-events: none;
+}
+
+/* Контент — над бликом, чтобы текст не «плыл» под отражением */
+.liquid-glass > * { position: relative; }
+
+/* Fallback для Firefox/Safari (url()-фильтры в backdrop-filter не рисуются)
+   и для браузеров без backdrop-filter: аккуратный градиентный намёк на
+   стекло вместо преломления */
+@supports not (backdrop-filter: url(#liquid-lens)) {
+    .liquid-glass {
+        background:
+            linear-gradient(160deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0.06) 100%),
+            var(--glass-tint);
+        -webkit-backdrop-filter: brightness(1.05);
+        backdrop-filter: brightness(1.05);
+    }
+}
+
 /* ============================== ШАПКА =================================== */
 
 header {
@@ -65,12 +131,7 @@ header {
     gap: 18px 36px;
     padding: 22px 28px;
     margin-bottom: 26px;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-lg);
-    background:
-        linear-gradient(180deg, rgba(227, 197, 132, 0.07), rgba(255, 255, 255, 0.015) 45%, rgba(255, 255, 255, 0)),
-        var(--surface);
-    box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    /* Оформление — класс .liquid-glass */
 }
 
 .brand {
@@ -171,13 +232,8 @@ h1 .accent {
 
 .input-section,
 .output-section {
-    background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 140px),
-        var(--surface);
-    border: 1px solid rgba(227, 197, 132, 0.16);
-    border-radius: var(--radius-lg);
     padding: 28px;
-    box-shadow: var(--shadow), inset 0 0 0 1px rgba(242, 239, 230, 0.03);
+    /* Оформление — класс .liquid-glass */
 }
 
 .section-title {
@@ -347,10 +403,10 @@ button:focus-visible {
     outline-offset: 2px;
 }
 
-/* Вторичные действия — контурные */
+/* Вторичные действия — контурные, на прозрачном стекле */
 #exportBtn,
 .secondary-btn {
-    background: transparent;
+    background: var(--glass-tint);
     color: var(--accent);
     border-color: var(--border-strong);
 }
@@ -359,6 +415,8 @@ button:focus-visible {
 .secondary-btn:hover {
     background: rgba(227, 197, 132, 0.08);
     border-color: var(--accent);
+    /* Фаска стекла сохраняется, добавляются только отрыв и свечение */
+    box-shadow: var(--glass-shadow), 0 10px 24px rgba(0, 0, 0, 0.35), 0 0 18px rgba(227, 197, 132, 0.25);
 }
 
 .secondary-btn {
@@ -388,12 +446,7 @@ button:focus-visible {
     flex-direction: column;
     align-items: center;
     gap: 12px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-strong);
-    background:
-        radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.05), transparent 55%),
-        linear-gradient(180deg, #0a0d0b, #10140f);
-    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55), var(--shadow);
+    /* Оформление — класс .liquid-glass */
 }
 
 /* Латунный обод колеса */
@@ -620,10 +673,8 @@ button:focus-visible {
 .generation-progress {
     margin-top: 22px;
     padding: 16px 18px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface-2);
     text-align: center;
+    /* Оформление — класс .liquid-glass */
 }
 
 .progress-text { font-size: 0.95rem; color: var(--text-muted); }
@@ -667,18 +718,15 @@ button:focus-visible {
     flex: 1 1 150px;
     padding: 16px 12px;
     text-align: center;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background:
-        radial-gradient(120% 140% at 50% -20%, rgba(227, 197, 132, 0.08), transparent 50%),
-        var(--surface-2);
     transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    /* Оформление — класс .liquid-glass */
 }
 
 .stat-item:hover {
     border-color: var(--border-strong);
     transform: translateY(-2px);
-    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+    /* Фаска стекла сохраняется, добавляется только тень отрыва */
+    box-shadow: var(--glass-shadow), 0 12px 26px rgba(0, 0, 0, 0.35);
 }
 
 .stat-value {
@@ -709,9 +757,9 @@ button:focus-visible {
     min-height: 200px;
     margin-bottom: 8px;
     padding: 22px;
+    /* Пунктир «билетного корешка» поверх стекла */
     border: 1px dashed var(--border-strong);
-    border-radius: var(--radius-md);
-    background: var(--surface-2);
+    /* Остальное оформление — класс .liquid-glass */
 }
 
 .current-ticket-container.hidden { display: none; }
@@ -733,14 +781,13 @@ button:focus-visible {
     position: relative;
     margin-bottom: 16px;
     padding: 20px 22px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
     transition: border-color 0.2s ease, transform 0.2s ease;
     animation: ticket-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+    /* Оформление — класс .liquid-glass */
 }
 
-.ticket::before {
+/* Угловая масть — на ::after, чтобы ::before остался под блик .liquid-glass */
+.ticket::after {
     content: "♠";
     position: absolute;
     top: 12px;
@@ -752,7 +799,7 @@ button:focus-visible {
     pointer-events: none;
 }
 
-.ticket:nth-child(even)::before {
+.ticket:nth-child(even)::after {
     content: "♥";
     color: var(--danger);
 }
@@ -805,10 +852,9 @@ button:focus-visible {
 .practice-container {
     margin: 20px 0;
     padding: 18px;
-    border: 1px solid var(--border);
+    /* Акцентная кромка режима поверх стекла */
     border-left: 3px solid var(--success);
-    border-radius: var(--radius-md);
-    background: rgba(255, 255, 255, 0.02);
+    /* Остальное оформление — класс .liquid-glass */
 }
 
 .input-with-button {
@@ -852,15 +898,14 @@ button:focus-visible {
     right: 20px;
     z-index: 1000;
     padding: 13px 20px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: var(--radius-sm);
-    background: var(--success);
+    /* Тонировка стекла под тип сообщения ставит notifications.js */
+    --glass-tint: color-mix(in srgb, var(--success) 45%, transparent);
     color: #fff;
     font-weight: 600;
     font-size: 0.95rem;
-    box-shadow: var(--shadow);
     transform: translateX(150%);
     transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    /* Остальное оформление — класс .liquid-glass */
 }
 
 .notification.show { transform: translateX(0); }

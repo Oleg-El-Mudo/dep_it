@@ -19,9 +19,30 @@
 </head>
 
 <body>
+    <!-- Liquid Glass: SVG-фильтр оптической линзы (скрытые defs).
+         Карта смещений строится через feImage (data:image/svg+xml, без
+         feTurbulence): канал R — сдвиг по X, канал G — сдвиг по Y; центр
+         нейтральный rgb(128,128,0), края плавно уходят в 0 и 255.
+         feDisplacementMap изгибает фон вокруг центра, как выпуклая линза.
+         Ссылается из CSS: backdrop-filter: url(#liquid-lens). -->
+    <svg width="0" height="0" style="position:absolute;" aria-hidden="true" focusable="false">
+        <defs>
+            <filter id="liquid-lens" color-interpolation-filters="sRGB" x="-20%" y="-20%" width="140%" height="140%">
+                <feImage result="lensX" preserveAspectRatio="none"
+                        href="data:image/svg+xml,%3Csvg%20xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width='256'%20height='256'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='0'%3E%3Cstop%20offset='0'%20stop-color='rgb(255,0,0)'%2F%3E%3Cstop%20offset='0.15'%20stop-color='rgb(241,0,0)'%2F%3E%3Cstop%20offset='0.3'%20stop-color='rgb(203,0,0)'%2F%3E%3Cstop%20offset='0.5'%20stop-color='rgb(128,0,0)'%2F%3E%3Cstop%20offset='0.7'%20stop-color='rgb(53,0,0)'%2F%3E%3Cstop%20offset='0.85'%20stop-color='rgb(15,0,0)'%2F%3E%3Cstop%20offset='1'%20stop-color='rgb(0,0,0)'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width='256'%20height='256'%20fill='url(%23g)'%2F%3E%3C%2Fsvg%3E"
+                        xlink:href="data:image/svg+xml,%3Csvg%20xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width='256'%20height='256'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='0'%3E%3Cstop%20offset='0'%20stop-color='rgb(255,0,0)'%2F%3E%3Cstop%20offset='0.15'%20stop-color='rgb(241,0,0)'%2F%3E%3Cstop%20offset='0.3'%20stop-color='rgb(203,0,0)'%2F%3E%3Cstop%20offset='0.5'%20stop-color='rgb(128,0,0)'%2F%3E%3Cstop%20offset='0.7'%20stop-color='rgb(53,0,0)'%2F%3E%3Cstop%20offset='0.85'%20stop-color='rgb(15,0,0)'%2F%3E%3Cstop%20offset='1'%20stop-color='rgb(0,0,0)'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width='256'%20height='256'%20fill='url(%23g)'%2F%3E%3C%2Fsvg%3E"/>
+                <feImage result="lensY" preserveAspectRatio="none"
+                        href="data:image/svg+xml,%3Csvg%20xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width='256'%20height='256'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='rgb(0,255,0)'%2F%3E%3Cstop%20offset='0.15'%20stop-color='rgb(0,241,0)'%2F%3E%3Cstop%20offset='0.3'%20stop-color='rgb(0,203,0)'%2F%3E%3Cstop%20offset='0.5'%20stop-color='rgb(0,128,0)'%2F%3E%3Cstop%20offset='0.7'%20stop-color='rgb(0,53,0)'%2F%3E%3Cstop%20offset='0.85'%20stop-color='rgb(0,15,0)'%2F%3E%3Cstop%20offset='1'%20stop-color='rgb(0,0,0)'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width='256'%20height='256'%20fill='url(%23g)'%2F%3E%3C%2Fsvg%3E"
+                        xlink:href="data:image/svg+xml,%3Csvg%20xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width='256'%20height='256'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='rgb(0,255,0)'%2F%3E%3Cstop%20offset='0.15'%20stop-color='rgb(0,241,0)'%2F%3E%3Cstop%20offset='0.3'%20stop-color='rgb(0,203,0)'%2F%3E%3Cstop%20offset='0.5'%20stop-color='rgb(0,128,0)'%2F%3E%3Cstop%20offset='0.7'%20stop-color='rgb(0,53,0)'%2F%3E%3Cstop%20offset='0.85'%20stop-color='rgb(0,15,0)'%2F%3E%3Cstop%20offset='1'%20stop-color='rgb(0,0,0)'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width='256'%20height='256'%20fill='url(%23g)'%2F%3E%3C%2Fsvg%3E"/>
+                <feComposite in="lensX" in2="lensY" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="lensMap"/>
+                <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="24" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+        </defs>
+    </svg>
+
     <div id="snow-container"></div>
     <div class="container">
-        <header>
+        <header class="liquid-glass">
             <div class="brand">
                 <span class="brand-wheel" aria-hidden="true"></span>
                 <div class="brand-text">
@@ -39,7 +60,7 @@
         </header>
 
         <div class="main-content">
-            <section class="input-section">
+            <section class="input-section liquid-glass">
                 <div class="form-group">
                     <label for="modeSelect">Режим генерации:</label>
                     <select id="modeSelect" class="mode-select">
@@ -64,14 +85,14 @@
                 </div>
 
                 <!-- Контейнер для практических задач (изначально скрыт) -->
-                <div id="practiceContainer" class="practice-container" style="display: none;">
+                <div id="practiceContainer" class="practice-container liquid-glass" style="display: none;">
                     <h3 class="section-subtitle">Практические задачи</h3>
 
                     <div class="form-group">
                         <label for="tasksCount">Общее количество практических задач:</label>
                         <div class="input-with-button">
                             <input type="number" id="tasksCount" min="0" value="0">
-                            <button type="button" id="generateTasksBtn" class="secondary-btn">Создать поля для задач</button>
+                            <button type="button" id="generateTasksBtn" class="secondary-btn liquid-glass">Создать поля для задач</button>
                         </div>
                     </div>
 
@@ -87,14 +108,14 @@
 
                 <div class="button-group">
                     <button id="generateBtn">Запустить генерацию</button>
-                    <button id="exportBtn" disabled>Экспорт в Excel</button>
+                    <button id="exportBtn" class="liquid-glass" disabled>Экспорт в Excel</button>
                 </div>
 
                 <div class="slot-machine" id="slotMachine">
                     <!-- Слоты будут созданы динамически -->
                 </div>
 
-                <div class="generation-progress">
+                <div class="generation-progress liquid-glass">
                     <div class="progress-text">Генерация билета: <span class="gold-text" id="currentTicket">-</span> из
                         <span class="gold-text" id="totalTickets">-</span></div>
                     <div class="progress-bar">
@@ -103,25 +124,25 @@
                 </div>
 
                 <div class="stats">
-                    <div class="stat-item">
+                    <div class="stat-item liquid-glass">
                         <div class="stat-value" id="totalQuestions">50</div>
                         <div class="stat-label">Всего вопросов</div>
                     </div>
-                    <div class="stat-item">
+                    <div class="stat-item liquid-glass">
                         <div class="stat-value" id="generatedTickets">0</div>
                         <div class="stat-label">Сгенерировано билетов</div>
                     </div>
-                    <div class="stat-item">
+                    <div class="stat-item liquid-glass">
                         <div class="stat-value" id="uniqueQuestions">0</div>
                         <div class="stat-label">Уникальных вопросов</div>
                     </div>
                 </div>
             </section>
 
-            <section class="output-section">
+            <section class="output-section liquid-glass">
                 <div class="current-ticket-container hidden" id="currentTicketSection">
                     <h2 class="section-title">Текущий билет</h2>
-                    <div class="current-ticket" id="currentTicketContainer">
+                    <div class="current-ticket liquid-glass" id="currentTicketContainer">
                         <p class="placeholder">Билет появится здесь во время генерации</p>
                     </div>
                 </div>
@@ -134,7 +155,7 @@
         </div>
     </div>
 
-    <div class="notification" id="notification">Билеты сгенерированы</div>
+    <div class="notification liquid-glass" id="notification">Билеты сгенерированы</div>
 
     <!-- Точка входа: ES-модули, остальные подключаются из неё -->
     <script type="module" src="js/main.js"></script>

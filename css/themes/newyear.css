@@ -114,11 +114,11 @@ body.newyear-theme header::after {
 
 /* ========================== ТОЧЕЧНЫЕ ПРАВИЛА ============================ */
 
-/* Панели рулетки в ночном оттенке */
+/* Панели рулетки: ледяной отсвет поверх прозрачного стекла */
 body.newyear-theme .slot {
     background:
-        radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.05), transparent 55%),
-        linear-gradient(180deg, #0a1122, #0f1930);
+        radial-gradient(120% 90% at 50% 0%, rgba(159, 196, 232, 0.08), transparent 55%),
+        var(--glass-tint);
 }
 
 /* Пунктир «билетного корешка» — ледяной */

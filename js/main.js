@@ -9,6 +9,7 @@
      tickets-view.js — отрисовка билетов,
      practice.js     — режим «Теория + Практика»,
      themes.js       — темы оформления,
+     liquid-glass.js — сила преломления стекла,
      notifications.js— всплывающие сообщения,
      export-xlsx.js  — выгрузка в Excel,
      dom.js          — ссылки на элементы страницы.
@@ -46,6 +47,7 @@ import {
 } from './tickets-view.js';
 import { switchMode, getTasksList, setupPracticeInputs } from './practice.js';
 import { switchTheme, setupThemes } from './themes.js';
+import { initLiquidGlass } from './liquid-glass.js';
 import { showNotification } from './notifications.js';
 import { exportTicketsToExcel } from './export-xlsx.js';
 
@@ -188,6 +190,7 @@ function setupFormEvents() {
 
 /* ============================ ИНИЦИАЛИЗАЦИЯ ============================== */
 
+initLiquidGlass();
 setupThemes();
 setupPracticeInputs();
 setupFormEvents();

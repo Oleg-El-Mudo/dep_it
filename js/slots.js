@@ -22,7 +22,7 @@ export function createSlots(count) {
 
     for (let i = 0; i < count; i++) {
         const slot = document.createElement('div');
-        slot.className = 'slot';
+        slot.className = 'slot liquid-glass';
 
         const frame = document.createElement('div');
         frame.className = 'wheel-frame';

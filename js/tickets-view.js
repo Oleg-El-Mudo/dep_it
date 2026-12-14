@@ -51,7 +51,7 @@ export function renderCurrentTicket(ticket) {
 /** Добавляет билет в ленту результатов генерации. */
 export function appendResultTicket(ticket) {
     const ticketElement = document.createElement('div');
-    ticketElement.className = 'ticket';
+    ticketElement.className = 'ticket liquid-glass';
     ticketElement.innerHTML = ticketMarkup(ticket);
     resultsContainer.appendChild(ticketElement);
 }
